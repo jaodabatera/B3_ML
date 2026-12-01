@@ -10,7 +10,7 @@ df = pd.read_parquet('historico_b3_8anos.parquet')
 #%%
 class datas:
     def __init__(self,df:pd.DataFrame):
-        self.df = df
+        self.df = df.sort_values(['Ticker', 'Date']).reset_index(drop=True)
         tickers = df['Ticker'].unique()
         self.ativos = self.split_tickers(tickers)
         self.date_to_columns()
@@ -38,15 +38,34 @@ class datas:
             self.ativos[j] = i
             
 
-    def calc_MMA(self,nums):
-
+    def calc_MMA(self,nums,dist_MMA=True):
         for num in nums:
             for i in self.ativos.values():
                 i[f'MMA {num}'] = i['Close'].rolling(num).mean()
+                if dist_MMA == True:
+                    i[f'dist MMA {num}'] = self.calc_dist_MMA(i['Close'], i[f'MMA {num}'])
 
+    def calc_RV(self, nums):
+        for num in nums:
+            for i in self.ativos.values():
+                i[f'RV {num}'] = (i['Close'] - i['Close'].shift(num)) / i['Close'].shift(num)
 
+    def calc_dist_MMA(self,close,mean):
+        return (close - mean) / mean
+
+    def limpar_dados(self, axis=0):
+        for j,i in self.ativos.items():
+            self.ativos[j] = i.dropna(axis=axis)
+
+    def calc_lucros(self, num):
+        for i in self.ativos.values():
+            i['Profit (%)'] = (i['Close'].shift(-5) - i['Close']) * 100 / i['Close']
 # %%
 ativos = datas(df)
+ativos.calc_MMA([9,18,21,50])
+ativos.calc_RV([5,10,15])
+ativos.limpar_dados()
+ativos.calc_lucros(5)
 # %%
-ativos.calc_MMA([9])
+ativos['PETR4']['Profit (%)'].describe()
 # %%
