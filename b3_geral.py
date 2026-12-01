@@ -27,7 +27,7 @@ class datas:
         if key == 'listar':
             return self.ativos.keys()
         return self.ativos[key]
-
+ 
     def date_to_columns(self):
         for j,i in self.ativos.items():
             i['Year'], i['Month'], i['Day'] = i['Date'].dt.year,i['Date'].dt.month,i['Date'].dt.day
@@ -37,7 +37,6 @@ class datas:
             i.insert(0, 'Year', i.pop('Year'))
             self.ativos[j] = i
             
-
     def calc_MMA(self,nums,dist_MMA=True):
         for num in nums:
             for i in self.ativos.values():
@@ -59,13 +58,35 @@ class datas:
 
     def calc_lucros(self, num):
         for i in self.ativos.values():
-            i['Profit (%)'] = (i['Close'].shift(-5) - i['Close']) * 100 / i['Close']
+            i['Profit (%)'] = (i['Close'].shift(-num) - i['Close']) * 100 / i['Close']
+
+    def criar_target(self,limiar,df = None):
+        if df is None:
+            for  i in self.ativos.values():
+                i['Buy'] = 0
+                i.loc[i['Profit (%)'] >= limiar, 'Buy'] = 1
+        else:
+            df = self.ativos[df]
+            df['Buy'] = 0
+            df.loc[df['Profit (%)'] >= limiar, 'Buy'] = 1
+
+    def preparar_treino(self,ativo,colunas = ['Year','Month','Day','Open', 'High', 'Low', 'Close', 'Volume',
+       'MMA 9', 'dist MMA 9', 'MMA 18', 'dist MMA 18', 'MMA 21', 'dist MMA 21',
+       'MMA 50', 'dist MMA 50', 'RV 5', 'RV 10', 'RV 15']):
+        df = self.ativos[ativo]
+        df_train = df[colunas]
+
 # %%
+horizonte = 5
+limiar = 2
+#%%
+
 ativos = datas(df)
 ativos.calc_MMA([9,18,21,50])
 ativos.calc_RV([5,10,15])
+ativos.calc_lucros(horizonte)
 ativos.limpar_dados()
-ativos.calc_lucros(5)
+ativos.criar_target(limiar)
+
 # %%
-ativos['PETR4']['Profit (%)'].describe()
-# %%
+ativos['BBAS3'].columns
