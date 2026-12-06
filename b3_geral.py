@@ -90,3 +90,25 @@ ativos.criar_target(limiar)
 
 # %%
 ativos['BBAS3'].columns
+# %%
+colunas_X = 'Month-Day-dist MMA 9-dist MMA 18-dist MMA 21-dist MMA 50-RV 5-RV 10-RV 15'.split('-')
+# %% [markdown]
+#Treino por ativo.
+
+# %%
+def treinar(ativo:str, obj:datas,colunas:list):
+    df = obj[ativo]
+    X = df[colunas]
+    y = df['Buy']
+    X_train, X_test, y_train, y_test =  train_test_split(X,y,test_size=0.2)
+    model = HistGradientBoostingClassifier(random_state=42)
+    model.fit(X_train,y_train)
+    score = model.score(X_test,y_test)
+    print(f'Modelo criado para {ativo}. score = {score}')
+    return model
+# %%
+ativos.models = {}
+for i in ativos.ativos.keys():
+    ativos.models.update({i:treinar(i,ativos,colunas_X)})
+# %%
+confusion_matrix(ativos['BBAS3']['Buy'],ativos.models['BBAS3'].predict(ativos['BBAS3'][colunas_X]))
