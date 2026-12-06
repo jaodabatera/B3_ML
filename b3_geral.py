@@ -4,6 +4,7 @@ import matplotlib.pyplot as plt
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import confusion_matrix, recall_score, precision_score, accuracy_score
+import joblib
 
 #%%
 df = pd.read_parquet('historico_b3_8anos.parquet')
@@ -111,4 +112,5 @@ ativos.models = {}
 for i in ativos.ativos.keys():
     ativos.models.update({i:treinar(i,ativos,colunas_X)})
 # %%
-confusion_matrix(ativos['BBAS3']['Buy'],ativos.models['BBAS3'].predict(ativos['BBAS3'][colunas_X]))
+for j, i in ativos.models.items():
+    joblib.dump(i,f'models/{j} model.joblib')
