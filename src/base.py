@@ -1,5 +1,6 @@
 import pandas as pd
-
+from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.model_selection import train_test_split
 class BaseAtivos():
     #Classe que organiza e manipula os dados dos ativos. É inicializado com um DataFrame de entrada gerado a partir do arquivo coleta_dados.py. 
 
@@ -82,3 +83,14 @@ class BaseAtivos():
         df_X = df[colunas]
         df_y = df['Buy']
         self.dataset = [df_X,df_y]
+
+def treinar(ativo:str, obj:BaseAtivos,colunas:list):
+    df = obj[ativo]
+    X = df[colunas]
+    y = df['Buy']
+    X_train, X_test, y_train, y_test =  train_test_split(X,y,test_size=0.2)
+    model = HistGradientBoostingClassifier(random_state=42)
+    model.fit(X_train,y_train)
+    score = model.score(X_test,y_test)
+    print(f'Modelo criado para {ativo}. score = {score}')
+    return model

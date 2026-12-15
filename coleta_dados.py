@@ -39,5 +39,5 @@ df_final = pd.concat(dados_consolidados, ignore_index=True)
 colunas = ['Ticker', 'Date', 'Open', 'High', 'Low', 'Close', 'Volume']
 df_final = df_final[colunas]
 
-df_final.to_parquet('historico_b3_8anos.parquet', index=False)
+df_final.to_parquet(f'src/datas/historico_b3_8anos({datetime.today().date()}).parquet', index=False)
 print(f"Concluído! Total de {len(df_final)} registros salvos.")
