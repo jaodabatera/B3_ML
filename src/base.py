@@ -18,7 +18,7 @@ class BaseAtivos():
         for ticker in tickers:
             df = self.df.loc[self.df.Ticker == ticker,:].drop(columns='Ticker')
             ticks_result.update({ticker:df})
-            return ticks_result
+        return ticks_result
     
     def __getitem__(self, key):
         #Por essa edição de método, é possível chamar um df sem explicitar o dicionário.

@@ -41,5 +41,3 @@ df_final = df_final[colunas]
 
 df_final.to_parquet('historico_b3_8anos.parquet', index=False)
 print(f"Concluído! Total de {len(df_final)} registros salvos.")
-# %%
-df_final
