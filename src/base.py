@@ -76,7 +76,7 @@ class BaseAtivos():
             df['Buy'] = 0
             df.loc[df['Profit (%)'] >= limiar, 'Buy'] = 1
     
-    def preparar_treino(self,ativo,colunas = ['Month','Day','dist MMA 9','dist MMA 18', 'dist MMA 21',
+    def preparar_treino(self,ativo:str,colunas:list = ['Month','Day','dist MMA 9','dist MMA 18', 'dist MMA 21',
         'dist MMA 50', 'RV 5', 'RV 10', 'RV 15']):
         #Separação de colunas para treino.
         df = self.ativos[ativo]
@@ -84,10 +84,8 @@ class BaseAtivos():
         df_y = df['Buy']
         self.dataset = [df_X,df_y]
 
-def treinar(ativo:str, obj:BaseAtivos,colunas:list):
+def treinar(ativo:str, obj:BaseAtivos,X, y):
     df = obj[ativo]
-    X = df[colunas]
-    y = df['Buy']
     X_train, X_test, y_train, y_test =  train_test_split(X,y,test_size=0.2)
     model = HistGradientBoostingClassifier(random_state=42)
     model.fit(X_train,y_train)
