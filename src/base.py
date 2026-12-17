@@ -60,21 +60,21 @@ class BaseAtivos():
         for j,i in self.ativos.items():
             self.ativos[j] = i.dropna(axis=axis)
     
-    def calc_lucros(self, num):
+    def calc_lucros(self, horizonte:int, column_name:str = 'Profit (%)' ):
         #cálculo de lucros a partir do horizonte definido definido.
-        for i in self.ativos.values():
-            i['Profit (%)'] = (i['Close'].shift(-num) - i['Close']) * 100 / i['Close']
-
-    def criar_target(self,limiar,df = None):
+            for i in self.ativos.values():
+                i[column_name] = (i['Close'].shift(-horizonte) - i['Close']) * 100 / i['Close']
+    def criar_target(self,limiar,df = None, column_name:str = 'Buy', profit_column_name:str = 'Profit (%)'):
+        # NÃO adicione column_name caso seja para treinar.
         #Cria padrão de 1 = comprar e 0 = não comprar de acordo com  o lucro mínimo definido.
         if df is None:
             for  i in self.ativos.values():
-                i['Buy'] = 0
-                i.loc[i['Profit (%)'] >= limiar, 'Buy'] = 1
+                i[column_name] = 0
+                i.loc[i[profit_column_name] >= limiar, column_name] = 1
         else:
             df = self.ativos[df]
-            df['Buy'] = 0
-            df.loc[df['Profit (%)'] >= limiar, 'Buy'] = 1
+            df[column_name] = 0
+            df.loc[df[profit_column_name] >= limiar, column_name] = 1
     
     def preparar_treino(self,ativo:str,colunas:list = ['Month','Day','dist MMA 9','dist MMA 18', 'dist MMA 21',
         'dist MMA 50', 'RV 5', 'RV 10', 'RV 15']):
