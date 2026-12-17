@@ -25,8 +25,8 @@ from datetime import datetime
 #
 # Colocamos aqui todas as variáveis globais importantes.
 #%%
-horizonte = 5
-limiar = 2
+horizonte = 6
+limiar = 6
 MMAs = [8,16,24]
 RVs = [5,10,15]
 lst_mma_columns = [f'MMA {i}' for i in MMAs]
