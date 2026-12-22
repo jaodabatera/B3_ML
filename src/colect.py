@@ -31,13 +31,5 @@ for tick in tickers:
         df = df.reset_index()
         df['Ticker'] = tick.replace('.SA', '')  # Salva o nome limpo (ex: PETR4)
         dados_consolidados.append(df)
-
-#%% [markdown]
-#3. COLOCANDO TUDO NO MSM DF
-#%%
-df_final = pd.concat(dados_consolidados, ignore_index=True)
-colunas = ['Ticker', 'Date', 'Open', 'High', 'Low', 'Close', 'Volume']
-df_final = df_final[colunas]
-
-df_final.to_parquet(f'src/datas/historico_b3_8anos({datetime.today().date()}).parquet', index=False)
-print(f"Concluído! Total de {len(df_final)} registros salvos.")
+    
+    df.to_parquet(f'../data/bronze/{tick}-{datetime.today().date()}.parquet')
