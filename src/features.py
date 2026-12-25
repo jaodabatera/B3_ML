@@ -93,20 +93,3 @@ def preparar_treino(
     X = df[colunas]
     y = df[target_col]
     return X, y
-
-
-def treinar(
-    X: pd.DataFrame,
-    y: pd.Series,
-    nome_ativo: str = "Ativo",
-    test_size: float = 0.2
-) -> HistGradientBoostingClassifier:
-    # shuffle=False preserva a ordem cronológica (treino no passado, teste no futuro)
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=test_size, shuffle=False
-    )
-    model = HistGradientBoostingClassifier(random_state=42)
-    model.fit(X_train, y_train)
-    score = model.score(X_test, y_test)
-    print(f'Modelo criado para {nome_ativo}. score = {score:.4f}')
-    return model
