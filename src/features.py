@@ -1,7 +1,5 @@
 import pandas as pd
 import numpy as np
-from sklearn.model_selection import train_test_split
-from sklearn.ensemble import HistGradientBoostingClassifier
 
 # ==========================================
 # 1. TRANSFORMAÇÃO E LIMPEZA (Camada Silver)
@@ -80,16 +78,3 @@ def criar_target(
     df = df.copy()
     df[column_name] = (df[profit_column_name] >= limiar).astype(int)
     return df
-
-
-def preparar_treino(
-    df: pd.DataFrame,
-    colunas: list[str] = [
-        'Month', 'Day', 'dist MMA 9', 'dist MMA 18',
-        'dist MMA 21', 'dist MMA 50', 'RV 5', 'RV 10', 'RV 15'
-    ],
-    target_col: str = 'Buy'
-) -> tuple[pd.DataFrame, pd.Series]:
-    X = df[colunas]
-    y = df[target_col]
-    return X, y
